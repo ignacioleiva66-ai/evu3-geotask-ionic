@@ -1,0 +1,52 @@
+.login-card {
+  max-width: 480px;
+  margin: 1.25rem auto;
+  border-radius: 12px;
+}
+
+.helper-hint {
+  font-size: 0.9rem;
+  color: #4a5568;
+  margin: 0 0 1rem 0;
+  line-height: 1.4;
+}
+
+.field-group {
+  margin-bottom: 0.9rem;
+}
+
+.toggle-pass-btn {
+  margin-top: 0.15rem;
+  --padding-start: 0;
+  font-size: 0.8rem;
+}
+
+.alert-box {
+  padding: 0.7rem 0.85rem;
+  border-radius: 8px;
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.alert-error {
+  background-color: #fff5f5;
+  border: 1px solid #fc8181;
+  color: #9b2c2c;
+}
+
+.alert-info {
+  background-color: #ebf8ff;
+  border: 1px solid #90cdf4;
+  color: #2c5282;
+}
+
+.action-btn {
+  margin-top: 0.6rem;
+}
+
+.provider-meta {
+  text-align: center;
+  margin-top: 0.85rem;
+  color: #4a5568;
+}

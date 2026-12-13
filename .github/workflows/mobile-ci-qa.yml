@@ -1,0 +1,86 @@
+name: Mobile CI/CD & Automated QA Pipeline (EVU3)
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  unit-peripherals-security-tests:
+    name: Jest Unit, Peripherals & Security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Jest suites with coverage thresholds
+        run: npm test -- --ci --runInBand
+
+      - name: Build production web assets
+        run: npm run build
+
+      - name: Dependency audit (production, critical)
+        run: npm run audit:security
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: jest-coverage-report
+          path: coverage/
+
+  android-emulator-e2e:
+    name: Android Emulator E2E (Appium + UiAutomator2)
+    needs: unit-peripherals-security-tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install dependencies and Appium driver
+        run: |
+          npm ci
+          npm run appium:drivers
+
+      - name: Build web assets and debug APK
+        run: npm run android:build
+
+      - name: Run Appium E2E on Android emulator (API 34)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            npx appium --port 4723 > appium.log 2>&1 &
+            sleep 8
+            npm run e2e:android

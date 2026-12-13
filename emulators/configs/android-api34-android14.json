@@ -1,0 +1,17 @@
+{
+  "avdName": "Pixel_7_API_34_Android14",
+  "platform": "Android",
+  "osVersion": "14.0 (UpsideDownCake)",
+  "apiLevel": 34,
+  "abi": "x86_64",
+  "ramMB": 4096,
+  "vmHeapMB": 512,
+  "screenResolution": "1080x2400",
+  "densityDpi": 420,
+  "peripherals": {
+    "hw.camera.back": "virtualscene",
+    "hw.camera.front": "emulated",
+    "hw.gps": "yes"
+  },
+  "testObjective": "Validaci\u00f3n de permisos granulares de medios (READ_MEDIA_IMAGES), geolocalizaci\u00f3n precisa y Appium E2E."
+}

@@ -1,0 +1,141 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>TaskMaster Pro EVU3</ion-title>
+    <ion-buttons slot="end">
+      <ion-badge [color]="isOnline ? 'success' : 'warning'" id="network-badge">
+        {{ isOnline ? 'ONLINE' : 'OFFLINE' }}
+      </ion-badge>
+      <ion-button id="btn-logout" (click)="logout()">Salir</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="session-bar" *ngIf="activeUserEmail">
+    <span><strong>Sesión:</strong> {{ activeUserEmail }}</span>
+    <span class="vault-tag">Bóveda AES-256-GCM</span>
+  </div>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Nueva Tarea con Cámara y GPS</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="field-group">
+        <ion-input
+          id="task-title"
+          label="Título de la tarea *"
+          labelPlacement="stacked"
+          fill="outline"
+          placeholder="Ej: Inspección en terreno"
+          [(ngModel)]="newTitle"
+          (ionInput)="onTitleInput($event)"
+        ></ion-input>
+      </div>
+
+      <div class="field-group">
+        <ion-textarea
+          id="task-desc"
+          label="Descripción (opcional)"
+          labelPlacement="stacked"
+          fill="outline"
+          placeholder="Detalle o notas técnicas..."
+          [rows]="2"
+          [(ngModel)]="newDescription"
+          (ionInput)="onDescInput($event)"
+        ></ion-textarea>
+      </div>
+
+      <div class="peripheral-actions">
+        <ion-button id="btn-camera" type="button" size="small" fill="outline" color="primary" (click)="attachPhoto()">
+          Capturar Foto
+        </ion-button>
+        <ion-button id="btn-gps" type="button" size="small" fill="outline" color="primary" (click)="attachLocation()">
+          Obtener GPS
+        </ion-button>
+      </div>
+
+      <p *ngIf="pendingLocation" id="gps-preview" class="preview-meta">
+        GPS: {{ pendingLocation.latitude }}, {{ pendingLocation.longitude }} ({{ pendingLocation.weatherSummary }})
+      </p>
+      <img *ngIf="pendingPhoto" id="photo-preview" [src]="pendingPhoto.dataUrl" alt="Vista previa" class="preview-img" />
+
+      <ion-button id="btn-save-task" type="button" expand="block" color="primary" class="save-btn" (click)="createTask()">
+        Guardar Tarea (Cifrado AES-256 + Sync)
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="sync-toolbar">
+    <ion-button id="btn-sync-api" type="button" size="small" color="secondary" (click)="syncNow()">Sincronizar API</ion-button>
+    <ion-button id="btn-import-api" type="button" size="small" color="tertiary" (click)="importFromApi()">Importar API</ion-button>
+    <ion-button id="btn-audit" type="button" size="small" color="dark" (click)="runSecurityAudit()">Auditoría OWASP</ion-button>
+    <ion-button id="btn-debug-logs" type="button" size="small" fill="outline" color="dark" (click)="toggleDebugPanel()">
+      {{ showDebugPanel ? 'Ocultar Logs' : 'Ver Logs PERF' }}
+    </ion-button>
+  </div>
+
+  <div id="status-banner" class="banner banner-ok" *ngIf="statusBanner">{{ statusBanner }}</div>
+  <div id="error-banner" class="banner banner-err" *ngIf="errorBanner">{{ errorBanner }}</div>
+
+  <ion-card *ngIf="auditResults.length">
+    <ion-card-header>
+      <ion-card-title>Resultados Auditoría OWASP Mobile</ion-card-title>
+    </ion-card-header>
+    <ion-list id="audit-results">
+      <ion-item *ngFor="let r of auditResults">
+        <ion-label>
+          <h3>{{ r.controlId }} - {{ r.owaspCategory }}</h3>
+          <p>{{ r.details }}</p>
+        </ion-label>
+        <ion-badge slot="end" [color]="r.passed ? 'success' : 'danger'">{{ r.passed ? 'OK' : 'FALLA' }}</ion-badge>
+      </ion-item>
+    </ion-list>
+  </ion-card>
+
+  <ion-card *ngIf="showDebugPanel" id="debug-panel">
+    <ion-card-header>
+      <ion-card-title>Telemetría y Depuración (DebugLoggerService)</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <p class="debug-mem" *ngIf="memorySnapshot.usedJSHeapMB !== null">
+        JS Heap: {{ memorySnapshot.usedJSHeapMB }} MB / {{ memorySnapshot.totalJSHeapMB }} MB
+      </p>
+      <div class="debug-log-row" *ngFor="let entry of recentLogs">
+        <code>[{{ entry.level }}][{{ entry.module }}] {{ entry.message }}
+          <span *ngIf="entry.durationMs !== undefined">({{ entry.durationMs.toFixed(1) }} ms)</span>
+        </code>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Mis Tareas Cifradas ({{ tasks.length }})</ion-card-title>
+    </ion-card-header>
+    <ion-card-content *ngIf="!tasks.length">
+      <p class="empty-msg">No tienes tareas registradas aún. Crea una nueva tarea o presiona "Importar API".</p>
+    </ion-card-content>
+    <ion-list id="tasks-list" *ngIf="tasks.length">
+      <ion-item *ngFor="let task of tasks">
+        <ion-label [class.task-done]="task.completed">
+          <h2>{{ task.title }}</h2>
+          <p *ngIf="task.description">{{ task.description }}</p>
+          <small *ngIf="task.location">GPS: {{ task.location.latitude }}, {{ task.location.longitude }}</small>
+          <img *ngIf="task.photo" [src]="task.photo.dataUrl" alt="Foto de la tarea" class="preview-img" />
+          <div class="task-item-actions">
+            <ion-button size="small" fill="clear" (click)="toggleComplete(task)">
+              {{ task.completed ? 'Reabrir' : 'Completar' }}
+            </ion-button>
+            <ion-button size="small" fill="clear" color="danger" (click)="deleteTask(task.id)">
+              Eliminar
+            </ion-button>
+          </div>
+        </ion-label>
+        <ion-badge slot="end" [color]="task.syncStatus === 'synced' ? 'success' : (task.syncStatus === 'error' ? 'danger' : 'medium')">
+          {{ task.syncStatus }}
+        </ion-badge>
+      </ion-item>
+    </ion-list>
+  </ion-card>
+</ion-content>

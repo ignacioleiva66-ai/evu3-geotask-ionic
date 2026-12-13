@@ -1,0 +1,18 @@
+{
+  "avdName": "Pixel_4_API_30_Android11",
+  "platform": "Android",
+  "osVersion": "11.0 (R)",
+  "apiLevel": 30,
+  "abi": "x86_64",
+  "ramMB": 2048,
+  "vmHeapMB": 256,
+  "screenResolution": "1080x2280",
+  "densityDpi": 440,
+  "peripherals": {
+    "hw.camera.back": "virtualscene",
+    "hw.camera.front": "emulated",
+    "hw.gps": "yes",
+    "hw.sensors.proximity": "yes"
+  },
+  "testObjective": "Compatibilidad retroactiva, validaci\u00f3n de l\u00edmites de memoria (2GB RAM) y permisos legacy de almacenamiento/c\u00e1mara."
+}

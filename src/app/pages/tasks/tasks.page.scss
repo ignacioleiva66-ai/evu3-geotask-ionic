@@ -1,0 +1,98 @@
+.session-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.45rem 0.75rem;
+  margin-bottom: 0.5rem;
+  background: #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #1a202c;
+}
+
+.vault-tag {
+  background: #0f2c59;
+  color: #ffffff;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.field-group {
+  margin-bottom: 0.75rem;
+}
+
+.peripheral-actions,
+.sync-toolbar {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.save-btn {
+  margin-top: 0.85rem;
+}
+
+.preview-meta {
+  font-size: 0.85rem;
+  color: #2c5282;
+  margin-top: 0.5rem;
+}
+
+.preview-img {
+  max-height: 140px;
+  border-radius: 8px;
+  margin-top: 0.5rem;
+  display: block;
+}
+
+.banner {
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  margin: 0.75rem 0;
+  font-size: 0.88rem;
+}
+
+.banner-ok {
+  background: #f0fff4;
+  border: 1px solid #68d391;
+  color: #22543d;
+}
+
+.banner-err {
+  background: #fff5f5;
+  border: 1px solid #fc8181;
+  color: #9b2c2c;
+}
+
+.task-done h2 {
+  text-decoration: line-through;
+  color: #718096;
+}
+
+.task-item-actions {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.empty-msg {
+  color: #4a5568;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.debug-mem {
+  font-weight: 600;
+  color: #0f2c59;
+  margin-bottom: 0.5rem;
+}
+
+.debug-log-row {
+  font-size: 0.78rem;
+  padding: 0.2rem 0;
+  border-bottom: 1px solid #edf2f7;
+  word-break: break-word;
+}

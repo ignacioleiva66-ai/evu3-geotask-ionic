@@ -1,0 +1,109 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>TaskMaster Pro - Acceso Seguro</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card class="login-card">
+    <ion-card-header>
+      <ion-card-subtitle>Instituto Profesional San Sebastián - EVU3</ion-card-subtitle>
+      <ion-card-title>Autenticación Multiusuario</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <p class="helper-hint">
+        Si es tu primera vez en este dispositivo, ingresa un correo y contraseña y presiona
+        <strong>Crear cuenta</strong>.
+      </p>
+
+      <div class="field-group">
+        <ion-input
+          id="input-email"
+          label="Correo electrónico"
+          labelPlacement="stacked"
+          fill="outline"
+          placeholder="usuario@ipss.cl"
+          type="email"
+          autocomplete="email"
+          [(ngModel)]="email"
+          (ionInput)="onEmailInput($event)"
+        ></ion-input>
+      </div>
+
+      <div class="field-group">
+        <ion-input
+          id="input-password"
+          label="Contraseña (mín. 8 caracteres, letras y números)"
+          labelPlacement="stacked"
+          fill="outline"
+          placeholder="Ej: Ignacio2026"
+          [type]="showPassword ? 'text' : 'password'"
+          autocomplete="current-password"
+          [(ngModel)]="password"
+          (ionInput)="onPasswordInput($event)"
+        ></ion-input>
+        <ion-button
+          id="btn-toggle-pass"
+          type="button"
+          fill="clear"
+          size="small"
+          class="toggle-pass-btn"
+          (click)="showPassword = !showPassword"
+        >
+          {{ showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña' }}
+        </ion-button>
+      </div>
+
+      <div *ngIf="errorMessage" class="alert-box alert-error" id="login-error" role="alert">
+        <strong>Atención:</strong> {{ errorMessage }}
+      </div>
+
+      <div *ngIf="infoMessage" class="alert-box alert-info" id="login-info">
+        {{ infoMessage }}
+      </div>
+
+      <ion-button
+        id="btn-login"
+        type="button"
+        expand="block"
+        color="primary"
+        class="action-btn"
+        (click)="onLogin()"
+        [disabled]="loading"
+      >
+        {{ loading ? 'Validando credenciales...' : 'Iniciar sesión' }}
+      </ion-button>
+
+      <ion-button
+        id="btn-register"
+        type="button"
+        expand="block"
+        fill="outline"
+        color="primary"
+        class="action-btn"
+        (click)="onRegister()"
+        [disabled]="loading"
+      >
+        {{ loading ? 'Creando cuenta cifrada...' : 'Crear cuenta' }}
+      </ion-button>
+
+      <ion-button
+        id="btn-demo-fill"
+        type="button"
+        expand="block"
+        fill="clear"
+        size="small"
+        color="secondary"
+        (click)="fillDemoCredentials()"
+        [disabled]="loading"
+      >
+        Rellenar datos de prueba (Emulador)
+      </ion-button>
+
+      <p class="provider-meta">
+        <small id="auth-provider">Proveedor activo: {{ providerLabel }}</small>
+      </p>
+    </ion-card-content>
+  </ion-card>
+</ion-content>
